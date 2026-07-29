@@ -17,6 +17,12 @@ import type { VentanaBloqueada } from '../dominio/restricciones';
 
 const DIAS_VISIBLES: Dia[] = [0, 1, 2, 3, 4, 5];
 
+/**
+ * Altura mínima, en píxeles, para que un hueco muestre cuánto dura.
+ * Por debajo de esto la etiqueta no cabe entre las dos clases que lo delimitan.
+ */
+const ALTO_MINIMO_PARA_ETIQUETA = 30;
+
 /** Sesión con lo que hace falta para pintarla: su tono y si está en conflicto. */
 export interface BloqueDibujable {
   clave: string;
@@ -95,15 +101,25 @@ export function Calendario({
 
             {huecos
               .filter((hueco) => hueco.dia === dia)
-              .map((hueco) => (
-                <div
-                  key={`${hueco.dia}-${hueco.inicio}`}
-                  className="calendario-hueco"
-                  style={{ top: posicionDe(hueco.inicio), height: posicionDe(hueco.fin) - posicionDe(hueco.inicio) }}
-                >
-                  <span>{formatearDuracion(hueco.fin - hueco.inicio)} muertas</span>
-                </div>
-              ))}
+              .map((hueco) => {
+                const alto = posicionDe(hueco.fin) - posicionDe(hueco.inicio);
+
+                // En un hueco corto la etiqueta no cabe y acabaría montándose
+                // sobre las clases de arriba y de abajo. No se pierde nada al
+                // omitirla: el hueco se ve igual, es el espacio vacío entre dos
+                // bloques, y el total de horas muertas está en las métricas.
+                if (alto < ALTO_MINIMO_PARA_ETIQUETA) return null;
+
+                return (
+                  <div
+                    key={`${hueco.dia}-${hueco.inicio}`}
+                    className="calendario-hueco"
+                    style={{ top: posicionDe(hueco.inicio), height: alto }}
+                  >
+                    <span>{formatearDuracion(hueco.fin - hueco.inicio)} muertas</span>
+                  </div>
+                );
+              })}
 
             {vistaPrevia
               .filter((bloque) => bloque.sesion.dia === dia)

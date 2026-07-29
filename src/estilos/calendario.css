@@ -20,6 +20,7 @@
   border-left: 1px solid var(--borde);
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1px;
 }
 
@@ -99,22 +100,28 @@
   white-space: nowrap;
 }
 
-/* Rato muerto entre dos clases del mismo día. */
+/* Rato muerto entre dos clases del mismo día.
+   La etiqueta va horizontal y centrada. Antes iba girada 90 grados para caber a
+   lo alto, pero en un hueco de una hora el texto era más largo que el espacio
+   disponible y se cortaba a media palabra. En horizontal cabe de sobra, porque
+   lo que sobra en una columna de día es ancho, no alto. */
 .calendario-hueco {
   position: absolute;
-  inset-inline: 3px;
+  inset-inline: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1px dashed var(--borde-fuerte);
-  border-right: 1px dashed var(--borde-fuerte);
-  font-size: 9.5px;
-  color: var(--texto-tenue);
   pointer-events: none;
+  overflow: hidden;
 }
 
 .calendario-hueco span {
-  transform: rotate(-90deg);
+  padding: 1px 6px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  background: var(--superficie);
+  font-size: 9.5px;
+  color: var(--texto-tenue);
   white-space: nowrap;
 }
 
