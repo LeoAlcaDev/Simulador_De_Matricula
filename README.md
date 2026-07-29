@@ -126,7 +126,7 @@ La separación importa: **toda la lógica de negocio vive fuera de React**. El m
 optimización no sabe que existe un navegador, y por eso se puede probar directamente,
 sin montar componentes ni simular clics.
 
-Hay **74 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
+Hay **83 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
 lector del Excel y el motor de búsqueda.
 
 ### Decisiones que vale la pena explicar
@@ -159,20 +159,40 @@ formato del archivo de entrada en **[docs/formato-de-datos.md](docs/formato-de-d
 
 ## Ejecutarlo en tu equipo
 
-Hace falta Node 20 o superior.
+Hacen falta Node 20 o superior y **pnpm**. Si tienes Node reciente, ya viene con
+Corepack y no hay que instalar nada:
 
 ```bash
-npm install
-npm run dev
+corepack enable
+```
+
+Corepack lee el campo `packageManager` del `package.json` y usa exactamente la versión
+de pnpm con la que se desarrolló el proyecto.
+
+```bash
+pnpm install
+pnpm dev
 ```
 
 Otros comandos:
 
 ```bash
-npm test        # los 74 tests
-npm run lint    # revisión de estilo y errores comunes
-npm run build   # compilación para producción
+pnpm test    # los 83 tests
+pnpm lint    # revisión de estilo y errores comunes
+pnpm build   # compilación para producción
 ```
+
+### Por qué pnpm
+
+Además de ser más rápido y ocupar bastante menos disco, pnpm **bloquea por defecto los
+scripts de instalación de las dependencias**, que es por donde entra la mayoría de los
+ataques a la cadena de suministro. Un paquete comprometido no puede ejecutar nada solo
+por estar en el árbol de dependencias.
+
+Las excepciones se declaran a mano en [`pnpm-workspace.yaml`](pnpm-workspace.yaml), y
+aquí hay exactamente una: `esbuild`, que es el compilador que Vite usa por dentro y
+necesita enlazar su binario nativo. Cualquier otro paquete que intente ejecutar algo al
+instalarse queda ignorado.
 
 ### Regenerar el catálogo incluido
 
@@ -180,7 +200,7 @@ El catálogo se genera a partir de un reporte `.xlsx` del portal. El archivo de 
 **nunca entra al repositorio**: lleva datos personales.
 
 ```bash
-npm run generar-catalogo -- ruta/a/tu/reporte.xlsx
+pnpm generar-catalogo ruta/a/tu/reporte.xlsx
 ```
 
 El script imprime un resumen para revisar la conversión y se niega a terminar si
@@ -188,7 +208,9 @@ detecta algo con forma de correo electrónico en el resultado.
 
 ## Tecnologías
 
-React · TypeScript · Vite · Vitest · CSS propio · fflate · lucide-react
+React · TypeScript · Vite · Vitest · pnpm · CSS propio · fflate · lucide-react
+
+Se despliega en Cloudflare Pages desde GitHub Actions, en cada push a `main`.
 
 ## Licencia
 

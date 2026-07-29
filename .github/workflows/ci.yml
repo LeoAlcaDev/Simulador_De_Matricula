@@ -27,23 +27,31 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v7
 
+      # La versión de pnpm sale del campo packageManager del package.json, así
+      # que aquí y en cualquier equipo se instala exactamente con la misma.
+      - name: Preparar pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Preparar Node
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
+      # --frozen-lockfile hace que la instalación falle si el lockfile no cuadra
+      # con el package.json, en vez de actualizarlo por su cuenta. Es lo que
+      # convierte la compilación en reproducible.
       - name: Instalar dependencias
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Revisar estilo
-        run: npm run lint
+        run: pnpm lint
 
       - name: Pasar los tests
-        run: npm test
+        run: pnpm test
 
       - name: Compilar
-        run: npm run build
+        run: pnpm build
 
       - name: Guardar la compilación para el despliegue
         if: github.event_name == 'push'

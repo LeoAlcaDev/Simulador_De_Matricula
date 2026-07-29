@@ -138,7 +138,7 @@ el ZIP entero.
 ## Regenerar el catálogo incluido
 
 ```bash
-npm run generar-catalogo -- ruta/a/tu/reporte.xlsx
+pnpm generar-catalogo ruta/a/tu/reporte.xlsx
 ```
 
 El archivo de origen **nunca entra al repositorio**: lleva el nombre del alumno, su

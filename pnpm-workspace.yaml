@@ -1,0 +1,18 @@
+# Ajustes de pnpm para este proyecto.
+#
+# Por defecto pnpm no deja que las dependencias ejecuten scripts al instalarse.
+# Es de las mejores defensas que existen contra los ataques a la cadena de
+# suministro: un paquete comprometido no puede hacer nada solo con estar en el
+# árbol de dependencias, porque nunca llega a ejecutarse.
+#
+# Esta lista es la única excepción del proyecto, y vive aquí para que se pueda
+# revisar de un vistazo:
+#
+#   esbuild  es el compilador que Vite usa por dentro. Su script de instalación
+#            enlaza el binario nativo que corresponde a este sistema operativo, y
+#            sin él no hay forma de compilar.
+#
+# Cualquier otro paquete que intente ejecutar algo al instalarse queda ignorado, y
+# pnpm lo dirá en voz alta en la siguiente instalación.
+allowBuilds:
+  esbuild: true

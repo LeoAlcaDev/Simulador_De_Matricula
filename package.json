@@ -9,6 +9,7 @@
   "engines": {
     "node": ">=20"
   },
+  "packageManager": "pnpm@11.4.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -16,8 +17,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generar-catalogo": "node scripts/generar-catalogo.mjs",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name simulador-matricula"
+    "generar-catalogo": "tsx scripts/generar-catalogo.ts",
+    "deploy": "pnpm build && pnpm dlx wrangler pages deploy dist --project-name simulador-matricula"
   },
   "dependencies": {
     "fflate": "^0.8.2",
@@ -39,7 +40,6 @@
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.44.1",
     "vite": "^7.1.7",
-    "vitest": "^3.2.4",
-    "wrangler": "^4.38.0"
+    "vitest": "^3.2.4"
   }
 }
