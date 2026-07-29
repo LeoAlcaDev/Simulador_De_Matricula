@@ -74,21 +74,36 @@ cuál es el curso que rompe todo y qué regla lo está matando:
 tarde. Se guardan hasta diez, desde «Mi horario» o directamente desde cualquier
 resultado del optimizador, y luego se pueden poner lado a lado.
 
-La comparación está pensada alrededor de una idea: lo interesante no es ver dos
-horarios completos, sino **ver en qué se diferencian**. Con cinco cursos iguales y uno
-distinto, ese uno es todo lo que hay que mirar para decidir, así que sale primero y
-marcado:
+La comparación tiene dos niveles, y ese orden es deliberado.
 
-> **1 curso cambia de un plan a otro.** Sale primero, marcado.
->
+**Primero las dos semanas completas, una al lado de la otra**, con el color diciendo
+qué pasa con cada bloque:
+
+| | |
+|---|---|
+| **Gris apagado** | Igual en los dos planes |
+| **Ocre** | El curso está en los dos, pero en otra sección |
+| **Violeta** | Ese curso solo está en ese plan |
+
+Un bloque que se mueve del martes por la mañana al jueves por la noche se entiende de
+un vistazo, y no hay tabla que lo explique mejor. Un interruptor permite volver al
+color normal por curso cuando lo que quieres es leer el horario, no compararlo.
+
+**Debajo, el detalle en números**, porque hay preguntas que el dibujo no responde:
+cuántas horas muertas acumula cada uno o cuál deja menos días de campus. Los cursos que
+cambian salen primero y marcados:
+
 > | Curso | Plan A | Plan B |
 > |---|---|---|
 > | **CS2024** Teoría de la Computación | **S1** | **S2** |
 > | CS2023 Algoritmos y Estructuras | S1 | S1 |
 
-Debajo van las cifras —días en campus, horas muertas, peor día de espera, vacantes— con
-lo mejor de cada fila resaltado. Si todos los planes empatan en algo, esa fila no se
+Lo mejor de cada fila queda resaltado. Si los dos planes empatan en algo, esa fila no se
 marca: no ayuda a decidir.
+
+Se comparan de dos en dos. Con tres semanas a lo ancho, cada columna de día baja de
+setenta píxeles y deja de leerse, y la pregunta «en qué se diferencian» tiene sentido
+natural entre dos.
 
 **Sirve para cualquier ciclo.** El catálogo incluido caduca. Cuando salga el del
 próximo semestre, descargas el Excel del portal, lo sueltas en la pestaña «Datos» y el
@@ -148,7 +163,7 @@ La separación importa: **toda la lógica de negocio vive fuera de React**. El m
 optimización no sabe que existe un navegador, y por eso se puede probar directamente,
 sin montar componentes ni simular clics.
 
-Hay **95 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
+Hay **100 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
 lector del Excel y el motor de búsqueda.
 
 ### Decisiones que vale la pena explicar
@@ -199,7 +214,7 @@ pnpm dev
 Otros comandos:
 
 ```bash
-pnpm test    # los 95 tests
+pnpm test    # los 100 tests
 pnpm lint    # revisión de estilo y errores comunes
 pnpm build   # compilación para producción
 ```

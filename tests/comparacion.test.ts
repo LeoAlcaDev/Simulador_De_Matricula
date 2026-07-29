@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { compararCursos, mejoresEn, resumirHorario, type HorarioComparable } from '../src/dominio/comparacion';
+import {
+  compararCursos,
+  marcarCursos,
+  mejoresEn,
+  resumirHorario,
+  type HorarioComparable,
+} from '../src/dominio/comparacion';
 import { construirVariantes } from '../src/dominio/variantes';
 import type { Variante } from '../src/dominio/tipos';
 import { curso, grupo, seccion, sesion } from './ayudas';
@@ -98,6 +104,48 @@ describe('comparación de cursos entre planes', () => {
     const filas = compararCursos([plan('A', mismos), plan('B', [...mismos])]);
 
     expect(filas.every((f) => !f.difiere)).toBe(true);
+  });
+});
+
+describe('marcado del diff sobre el calendario', () => {
+  const algoritmos = variantesDe('CS2023', 'Algoritmos', [
+    [0, '08:00', '10:00'],
+    [1, '15:00', '17:00'],
+  ]);
+  const cloud = variantesDe('CS2032', 'Cloud', [[3, '18:00', '20:00']]);
+  const teoria = variantesDe('CS2024', 'Teoría', [[4, '09:00', '11:00']]);
+
+  it('marca como igual el curso que se cursa exactamente igual', () => {
+    const marcas = marcarCursos([tomar(cloud, 0)], [tomar(cloud, 0)]);
+    expect(marcas.get('CS2032')).toBe('igual');
+  });
+
+  it('marca como cambia el curso que va en otra sección', () => {
+    const marcas = marcarCursos([tomar(algoritmos, 0)], [tomar(algoritmos, 1)]);
+    expect(marcas.get('CS2023')).toBe('cambia');
+  });
+
+  it('marca como solo el curso que el otro plan no lleva', () => {
+    const marcas = marcarCursos([tomar(teoria, 0)], [tomar(cloud, 0)]);
+    expect(marcas.get('CS2024')).toBe('solo');
+  });
+
+  it('el marcado es simétrico: cada plan se mira contra el otro', () => {
+    const planA = [tomar(algoritmos, 0), tomar(teoria, 0)];
+    const planB = [tomar(algoritmos, 1), tomar(cloud, 0)];
+
+    const desdeA = marcarCursos(planA, planB);
+    const desdeB = marcarCursos(planB, planA);
+
+    expect(desdeA.get('CS2023')).toBe('cambia');
+    expect(desdeB.get('CS2023')).toBe('cambia');
+    expect(desdeA.get('CS2024')).toBe('solo');
+    expect(desdeB.get('CS2032')).toBe('solo');
+  });
+
+  it('solo devuelve marcas de los cursos del plan propio', () => {
+    const marcas = marcarCursos([tomar(algoritmos, 0)], [tomar(algoritmos, 0), tomar(cloud, 0)]);
+    expect([...marcas.keys()]).toEqual(['CS2023']);
   });
 });
 

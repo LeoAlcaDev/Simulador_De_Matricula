@@ -14,6 +14,7 @@ import type { Hueco } from '../dominio/metricas';
 import type { Choque } from '../dominio/colisiones';
 import type { Dia, SesionPlanificada } from '../dominio/tipos';
 import type { VentanaBloqueada } from '../dominio/restricciones';
+import type { MarcaDeDiferencia } from '../dominio/comparacion';
 
 const DIAS_VISIBLES: Dia[] = [0, 1, 2, 3, 4, 5];
 
@@ -23,12 +24,25 @@ const DIAS_VISIBLES: Dia[] = [0, 1, 2, 3, 4, 5];
  */
 const ALTO_MINIMO_PARA_ETIQUETA = 30;
 
+/** Qué significa cada marca del diff, para el texto emergente del bloque. */
+const EXPLICACION_DE_MARCA: Record<MarcaDeDiferencia, string> = {
+  igual: 'Igual en los dos planes.',
+  cambia: 'Cambia de sección respecto al otro plan.',
+  solo: 'Solo está en este plan.',
+};
+
 /** Sesión con lo que hace falta para pintarla: su tono y si está en conflicto. */
 export interface BloqueDibujable {
   clave: string;
   sesion: SesionPlanificada;
   tono: number;
   enConflicto: boolean;
+  /**
+   * Solo al comparar dos horarios. Cuando está presente manda sobre el tono del
+   * curso, porque en esa vista lo que interesa no es distinguir un curso de otro
+   * sino ver de un golpe qué se movió y qué se quedó igual.
+   */
+  marca?: MarcaDeDiferencia;
 }
 
 interface Props {
@@ -40,6 +54,8 @@ interface Props {
   choques?: Choque[];
   /** Alto de una hora en píxeles. Controla el zoom del calendario. */
   altoDeHora?: number;
+  /** Reduce márgenes y tipografía para que quepan dos calendarios a lo ancho. */
+  compacto?: boolean;
 }
 
 export function Calendario({
@@ -49,6 +65,7 @@ export function Calendario({
   ventanasBloqueadas = [],
   choques = [],
   altoDeHora = 48,
+  compacto = false,
 }: Props) {
   const cantidadDeHoras = (HORA_MAXIMA - HORA_MINIMA) / 60;
   const horas = Array.from({ length: cantidadDeHoras }, (_, indice) => HORA_MINIMA + indice * 60);
@@ -59,15 +76,32 @@ export function Calendario({
   const diasOcupados = new Set(bloques.map((bloque) => bloque.sesion.dia));
 
   return (
-    <div className="calendario">
+    <div className={compacto ? 'calendario calendario--compacto' : 'calendario'}>
       <div className="calendario-cabecera">
         <div className="calendario-esquina" />
-        {DIAS_VISIBLES.map((dia) => (
-          <div key={dia} className={`calendario-dia${diasOcupados.has(dia) ? '' : ' calendario-dia--libre'}`}>
-            <span className="calendario-dia-nombre">{NOMBRE_DIA_CORTO[dia]}</span>
-            {!diasOcupados.has(dia) && <span className="calendario-dia-etiqueta">libre</span>}
-          </div>
-        ))}
+        {DIAS_VISIBLES.map((dia) => {
+          const ocupado = diasOcupados.has(dia);
+
+          return (
+            <div key={dia} className={`calendario-dia${ocupado ? '' : ' calendario-dia--libre'}`}>
+              <span className="calendario-dia-nombre">{NOMBRE_DIA_CORTO[dia]}</span>
+              {/*
+                La etiqueta se escribe siempre y se oculta cuando el día tiene
+                clase, en vez de no dibujarla. Así la cabecera mide lo mismo
+                tenga o no días libres, que es lo que permite poner dos
+                calendarios al lado y que sus rejillas arranquen a la misma
+                altura. Si midieran distinto, comparar posiciones de un vistazo
+                dejaría de funcionar.
+              */}
+              <span
+                className={`calendario-dia-etiqueta${ocupado ? ' calendario-dia-etiqueta--oculta' : ''}`}
+                aria-hidden={ocupado || undefined}
+              >
+                libre
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       <div className="calendario-cuerpo" style={{ height: cantidadDeHoras * altoDeHora }}>
@@ -143,7 +177,12 @@ export function Calendario({
             {bloques
               .filter((bloque) => bloque.sesion.dia === dia)
               .map((bloque) => (
-                <BloqueDeClase key={bloque.clave} bloque={bloque} arriba={posicionDe(bloque.sesion.inicio)} alto={posicionDe(bloque.sesion.fin) - posicionDe(bloque.sesion.inicio)} />
+                <BloqueDeClase
+                  key={bloque.clave}
+                  bloque={bloque}
+                  arriba={posicionDe(bloque.sesion.inicio)}
+                  alto={posicionDe(bloque.sesion.fin) - posicionDe(bloque.sesion.inicio)}
+                />
               ))}
           </div>
         ))}
@@ -180,14 +219,21 @@ function BloqueDeClase({ bloque, arriba, alto }: { bloque: BloqueDibujable; arri
     `${NOMBRE_DIA[sesion.dia]} de ${formatearHora(sesion.inicio)} a ${formatearHora(sesion.fin)}`,
     sesion.modalidad === 'virtual' ? 'Clase virtual' : `Aula ${sesion.aula}`,
     sesion.docentes.join(' / '),
-  ].join('\n');
+    bloque.marca ? `\n${EXPLICACION_DE_MARCA[bloque.marca]}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const clases = [
+    'calendario-bloque',
+    bloque.enConflicto ? 'calendario-bloque--choca' : '',
+    bloque.marca ? `calendario-bloque--${bloque.marca}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div
-      className={`calendario-bloque${bloque.enConflicto ? ' calendario-bloque--choca' : ''}`}
-      style={{ top: arriba, height: alto, ['--tono' as string]: bloque.tono }}
-      title={descripcion}
-    >
+    <div className={clases} style={{ top: arriba, height: alto, ['--tono' as string]: bloque.tono }} title={descripcion}>
       <span className="calendario-bloque-codigo">
         {sesion.codigoCurso}
         <em>

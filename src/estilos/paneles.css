@@ -1108,3 +1108,108 @@
 .tarjeta-horario-acciones .boton {
   flex: 1;
 }
+
+/* ---- Calendarios en paralelo al comparar ---- */
+
+.comparacion-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Dos columnas iguales pase lo que pase: si una fuera más ancha que la otra,
+   comparar posiciones de un vistazo dejaría de funcionar. */
+.comparacion-calendarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.comparacion-columna {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.comparacion-titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+  padding: 5px 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--superficie-alta);
+}
+
+.comparacion-titulo strong {
+  font-size: 13px;
+}
+
+.comparacion-titulo span {
+  font-size: 10.5px;
+}
+
+.comparacion-subtitulo {
+  font-size: 12.5px;
+  color: var(--texto-suave);
+  padding-top: 4px;
+  border-top: 1px solid var(--borde);
+}
+
+.leyenda-diff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda-diff li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--texto-suave);
+}
+
+/* Igual que en los bloques del calendario: se declara el borde con longhands
+   porque las clases de estado de abajo solo sustituyen el color. */
+.muestra-diff {
+  width: 22px;
+  height: 12px;
+  border-radius: 1px;
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-left-color: var(--borde-fuerte);
+}
+
+.muestra-diff--igual {
+  border-left-color: var(--borde-fuerte);
+  background: var(--superficie-alta);
+  opacity: 0.62;
+}
+
+.muestra-diff--cambia {
+  border-left-color: var(--diff-cambia);
+  background: color-mix(in srgb, var(--diff-cambia) 15%, transparent);
+}
+
+.muestra-diff--solo {
+  border-left-color: var(--diff-solo);
+  background: color-mix(in srgb, var(--diff-solo) 15%, transparent);
+}
+
+/* Por debajo de esto no caben dos semanas a lo ancho: se apilan. */
+@media (max-width: 900px) {
+  .comparacion-calendarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

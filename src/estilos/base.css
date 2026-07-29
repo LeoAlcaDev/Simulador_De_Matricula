@@ -33,6 +33,11 @@
   --alerta: #8f4444;
   --alerta-fondo: #f6ecec;
 
+  /* Los dos únicos colores del diff. Apagados como todo lo demás: aquí el color
+     solo tiene que separar tres estados, no llamar la atención. */
+  --diff-cambia: #8a6a2f;
+  --diff-solo: #5f5a86;
+
   /* Cómo se materializa el tono de un curso en este tema. */
   --curso-saturacion: 20%;
   --curso-luz: 42%;
@@ -72,6 +77,9 @@
   --atencion: #c2a668;
   --alerta: #cf8f8f;
   --alerta-fondo: #241a1a;
+
+  --diff-cambia: #cfae68;
+  --diff-solo: #a5a0d0;
 
   --curso-saturacion: 22%;
   --curso-luz: 66%;

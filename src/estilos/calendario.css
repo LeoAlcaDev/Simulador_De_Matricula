@@ -37,6 +37,12 @@
   letter-spacing: 0.03em;
 }
 
+/* Se oculta pero sigue ocupando su línea, para que todas las cabeceras midan
+   igual haya o no días libres. */
+.calendario-dia-etiqueta--oculta {
+  visibility: hidden;
+}
+
 .calendario-dia--libre .calendario-dia-nombre {
   color: var(--texto-tenue);
   font-weight: 500;
@@ -133,7 +139,16 @@
   gap: 1px;
   padding: 3px 5px;
   border-radius: var(--radio-chico);
-  border-left: 2.5px solid hsl(var(--tono) var(--curso-saturacion) var(--curso-luz));
+
+  /* Se escriben las tres propiedades por separado en lugar del atajo
+     border-left porque, al comparar planes, otra regla sustituye únicamente el
+     color. Mezclar un atajo aquí con una longhand allí funciona, pero deja el
+     origen del valor repartido entre dos reglas de distinta forma; declararlo
+     todo igual hace evidente qué sobrescribe qué. */
+  border-left-width: 2.5px;
+  border-left-style: solid;
+  border-left-color: hsl(var(--tono) var(--curso-saturacion) var(--curso-luz));
+
   background: hsl(var(--tono) var(--curso-saturacion) var(--curso-luz) / var(--curso-relleno));
   overflow: hidden;
   font-size: 10.5px;
@@ -268,4 +283,77 @@
   .calendario-bloque-nombre {
     display: none;
   }
+}
+
+/* ---- Modo compacto: dos calendarios uno al lado del otro ---- */
+
+.calendario--compacto .calendario-cabecera,
+.calendario--compacto .calendario-cuerpo {
+  grid-template-columns: 42px repeat(6, 1fr);
+}
+
+.calendario--compacto .calendario-dia {
+  padding: 5px 2px;
+}
+
+.calendario--compacto .calendario-dia-nombre {
+  font-size: 10px;
+}
+
+.calendario--compacto .calendario-hora span {
+  font-size: 9px;
+  right: 5px;
+}
+
+.calendario--compacto .calendario-bloque {
+  padding: 2px 4px;
+  gap: 0;
+}
+
+.calendario--compacto .calendario-bloque-codigo {
+  font-size: 9.5px;
+}
+
+.calendario--compacto .calendario-bloque-horas,
+.calendario--compacto .calendario-bloque-aula {
+  font-size: 8.5px;
+}
+
+.calendario--compacto .calendario-hueco span {
+  font-size: 8.5px;
+  padding: 0 4px;
+}
+
+/* ---- Diff: tres estados en lugar del color del curso ----
+
+   Cuando el bloque lleva marca, el tono del curso deja de mandar. En esta vista
+   la pregunta no es "de qué curso es este bloque" sino "esto cambia o no", y
+   mezclar las dos codificaciones de color haría ilegibles las dos. */
+
+.calendario-bloque--igual {
+  border-left-color: var(--borde-fuerte);
+  background: var(--superficie-alta);
+  opacity: 0.62;
+}
+
+.calendario-bloque--cambia {
+  border-left-color: var(--diff-cambia);
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--diff-cambia) 15%, transparent);
+}
+
+.calendario-bloque--solo {
+  border-left-color: var(--diff-solo);
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--diff-solo) 15%, transparent);
+}
+
+/* El código del curso se tiñe también: en bloques bajos el borde izquierdo es
+   lo único que se ve, y así el estado se lee incluso en una franja de 30 min. */
+.calendario-bloque--cambia .calendario-bloque-codigo {
+  color: var(--diff-cambia);
+}
+
+.calendario-bloque--solo .calendario-bloque-codigo {
+  color: var(--diff-solo);
 }

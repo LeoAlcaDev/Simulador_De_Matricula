@@ -1,26 +1,51 @@
 /**
  * Los planes guardados y la comparación entre ellos.
  *
- * La comparación está construida alrededor de una idea: lo interesante no es ver
- * dos horarios completos uno al lado del otro, sino ver en qué se diferencian.
- * Por eso los cursos que cambian salen primero y marcados, y los que coinciden
- * quedan abajo como contexto. Con cinco cursos iguales y uno distinto, ese uno
- * es todo lo que hay que mirar para decidir.
+ * La comparación tiene dos niveles y ese orden es deliberado.
+ *
+ * Primero los dos horarios dibujados enteros, uno al lado del otro, con el color
+ * indicando qué se queda igual, qué cambia de sección y qué solo está en uno de
+ * los dos. Un bloque que se mueve del martes por la mañana al jueves por la
+ * noche se entiende de un vistazo, y no hay tabla que lo explique mejor.
+ *
+ * Debajo, el detalle en números, porque hay preguntas que el dibujo no responde:
+ * cuántas horas muertas acumula cada uno o cuál deja menos días de campus. Los
+ * cursos que cambian salen primero y marcados.
  */
 
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowRight, Layers, Trash2 } from 'lucide-react';
 
-import { compararCursos, mejoresEn, resumirHorario, type HorarioComparable } from '../dominio/comparacion';
+import {
+  compararCursos,
+  marcarCursos,
+  mejoresEn,
+  resumirHorario,
+  type HorarioComparable,
+} from '../dominio/comparacion';
+import { calcularMetricas } from '../dominio/metricas';
 import { INICIAL_DIA, formatearHora, formatearHoras } from '../dominio/tiempo';
 import type { Variante } from '../dominio/tipos';
 import type { PlanResuelto } from '../estado/useHorariosGuardados';
 import { MAXIMO_DE_PLANES } from '../estado/useHorariosGuardados';
-import { CalendarioMiniatura, TirasDeDias, type BloqueDibujable } from './Calendario';
-import { Aviso, Vacio } from './controles';
+import { Calendario, CalendarioMiniatura, TirasDeDias, type BloqueDibujable } from './Calendario';
+import { Aviso, Segmentado, Vacio } from './controles';
 
-/** Cuántos planes se pueden comparar a la vez sin que la tabla se vuelva ilegible. */
-const MAXIMO_A_COMPARAR = 4;
+/**
+ * Cuántos planes se comparan a la vez.
+ *
+ * Son dos porque la comparación enseña los calendarios completos uno al lado del
+ * otro. Con tres, cada columna de día baja de setenta píxeles y deja de leerse;
+ * y la pregunta "en qué se diferencian" tiene sentido natural entre dos, no
+ * entre cinco.
+ */
+const MAXIMO_A_COMPARAR = 2;
+
+/** Alto de una hora al comparar. Con esto la semana entera cabe sin desplazarse. */
+const ALTO_DE_HORA_AL_COMPARAR = 34;
+
+/** Cómo se colorean los bloques de los dos calendarios. */
+type ModoDeColor = 'diferencias' | 'curso';
 
 interface Props {
   planes: PlanResuelto[];
@@ -94,7 +119,7 @@ export function PlanesGuardados({ planes, periodoActual, tonos, onUsar, onRenomb
         <Aviso tono="neutro">Marca otro plan para compararlo con «{paraComparar[0]?.nombre}».</Aviso>
       )}
 
-      {paraComparar.length >= 2 && <TablaDeComparacion horarios={paraComparar} />}
+      {paraComparar.length >= 2 && <Comparacion horarios={paraComparar} tonos={tonos} />}
     </div>
   );
 }
@@ -199,7 +224,83 @@ function TarjetaDePlan({
   );
 }
 
-function TablaDeComparacion({ horarios }: { horarios: HorarioComparable[] }) {
+/**
+ * Los dos horarios dibujados enteros, uno al lado del otro.
+ *
+ * Leer una tabla de diferencias funciona, pero ver la semana es otra cosa: un
+ * bloque que se mueve del martes por la mañana al jueves por la noche se
+ * entiende de un vistazo y no hay párrafo que lo explique mejor.
+ *
+ * El modo «diferencias» reduce los dos calendarios a tres estados: lo que se
+ * queda igual pierde peso visual, lo que cambia de sección se marca, y lo que
+ * solo existe en uno de los dos se marca de otra forma. Así la vista responde a
+ * la única pregunta que importa aquí, que es qué cambia entre un plan y otro.
+ */
+function CalendariosEnParalelo({
+  horarios,
+  tonos,
+  modo,
+}: {
+  horarios: HorarioComparable[];
+  tonos: ReadonlyMap<string, number>;
+  modo: ModoDeColor;
+}) {
+  return (
+    <div className="comparacion-calendarios">
+      {horarios.map((horario, indice) => {
+        const otro = horarios[indice === 0 ? 1 : 0];
+        const marcas = otro ? marcarCursos(horario.variantes, otro.variantes) : new Map();
+        const metricas = calcularMetricas(horario.variantes.flatMap((variante) => variante.sesiones));
+
+        const bloques: BloqueDibujable[] = horario.variantes.flatMap((variante) =>
+          variante.sesiones.map((sesion, posicion) => ({
+            clave: `${horario.id}-${variante.id}#${posicion}`,
+            sesion,
+            tono: tonos.get(variante.codigoCurso) ?? 0,
+            enConflicto: false,
+            ...(modo === 'diferencias' ? { marca: marcas.get(variante.codigoCurso) ?? 'solo' } : {}),
+          })),
+        );
+
+        return (
+          <figure key={horario.id} className="comparacion-columna">
+            <figcaption className="comparacion-titulo">
+              <strong>{horario.nombre}</strong>
+              <span className="texto-tenue">
+                {horario.variantes.length} cursos · {metricas.diasConClase.length} días ·{' '}
+                {formatearHoras(metricas.minutosMuertos)} h muertas
+              </span>
+            </figcaption>
+            <Calendario bloques={bloques} huecos={metricas.huecos} altoDeHora={ALTO_DE_HORA_AL_COMPARAR} compacto />
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+function LeyendaDelDiff() {
+  return (
+    <ul className="leyenda-diff" aria-label="Qué significa cada color">
+      <li>
+        <span className="muestra-diff muestra-diff--igual" aria-hidden />
+        Igual en los dos
+      </li>
+      <li>
+        <span className="muestra-diff muestra-diff--cambia" aria-hidden />
+        Cambia de sección
+      </li>
+      <li>
+        <span className="muestra-diff muestra-diff--solo" aria-hidden />
+        Solo en ese plan
+      </li>
+    </ul>
+  );
+}
+
+function Comparacion({ horarios, tonos }: { horarios: HorarioComparable[]; tonos: ReadonlyMap<string, number> }) {
+  const [modo, setModo] = useState<ModoDeColor>('diferencias');
+
   const resumenes = horarios.map((horario) => resumirHorario(horario.variantes));
   const cursos = compararCursos(horarios);
   const cuantosDifieren = cursos.filter((curso) => curso.difiere).length;
@@ -224,13 +325,33 @@ function TablaDeComparacion({ horarios }: { horarios: HorarioComparable[] }) {
   return (
     <section className="comparacion">
       <header className="comparacion-cabecera">
-        <h3>Diferencias entre {horarios.length} planes</h3>
-        <p className="texto-tenue">
-          {cuantosDifieren === 0
-            ? 'Llevan exactamente los mismos cursos en las mismas secciones.'
-            : `${cuantosDifieren} ${cuantosDifieren === 1 ? 'curso cambia' : 'cursos cambian'} de un plan a otro. Salen primero, marcados.`}
-        </p>
+        <div>
+          <h3>
+            {horarios[0]?.nombre} frente a {horarios[1]?.nombre}
+          </h3>
+          <p className="texto-tenue">
+            {cuantosDifieren === 0
+              ? 'Los dos planes llevan exactamente los mismos cursos en las mismas secciones.'
+              : `${cuantosDifieren} ${cuantosDifieren === 1 ? 'curso cambia' : 'cursos cambian'} de un plan al otro.`}
+          </p>
+        </div>
+
+        <Segmentado
+          valor={modo}
+          etiquetaAccesible="Cómo colorear los calendarios"
+          opciones={[
+            { valor: 'diferencias', texto: 'Resaltar diferencias', descripcion: 'Pinta según lo que cambia entre los dos planes.' },
+            { valor: 'curso', texto: 'Color por curso', descripcion: 'Cada curso con su color, como en el resto de la aplicación.' },
+          ]}
+          onCambio={setModo}
+        />
       </header>
+
+      {modo === 'diferencias' && <LeyendaDelDiff />}
+
+      <CalendariosEnParalelo horarios={horarios} tonos={tonos} modo={modo} />
+
+      <h4 className="comparacion-subtitulo">El detalle, en números</h4>
 
       <div className="comparacion-desplazable">
         <table className="comparacion-tabla">

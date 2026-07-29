@@ -111,6 +111,44 @@ export function compararCursos(horarios: readonly HorarioComparable[]): FilaDeCu
 }
 
 /**
+ * En qué situación queda un curso al comparar dos horarios.
+ *
+ *   igual   está en los dos y con exactamente la misma sección y grupos
+ *   cambia  está en los dos, pero cursado de forma distinta
+ *   solo    está en este horario y no en el otro
+ */
+export type MarcaDeDiferencia = 'igual' | 'cambia' | 'solo';
+
+/**
+ * Marca cada curso de un horario según cómo aparece en el otro.
+ *
+ * Es lo que permite pintar el diff sobre el calendario: leer una tabla de
+ * diferencias funciona, pero ver de un vistazo qué bloques de tu semana se
+ * mueven y cuáles se quedan donde están es mucho más directo.
+ *
+ * La comparación es por identificador de variante y no por número de sección,
+ * porque dos horarios pueden coincidir en la sección 1 y aun así diferir en el
+ * grupo de laboratorio, que es un cambio real en la semana de alguien.
+ */
+export function marcarCursos(
+  propias: readonly Variante[],
+  ajenas: readonly Variante[],
+): Map<string, MarcaDeDiferencia> {
+  const idsAjenos = new Map(ajenas.map((variante) => [variante.codigoCurso, variante.id]));
+  const marcas = new Map<string, MarcaDeDiferencia>();
+
+  for (const variante of propias) {
+    const idAjeno = idsAjenos.get(variante.codigoCurso);
+
+    if (idAjeno === undefined) marcas.set(variante.codigoCurso, 'solo');
+    else if (idAjeno === variante.id) marcas.set(variante.codigoCurso, 'igual');
+    else marcas.set(variante.codigoCurso, 'cambia');
+  }
+
+  return marcas;
+}
+
+/**
  * Índices de los horarios que ganan en una métrica.
  *
  * Se devuelven todos los empatados y no solo el primero, porque marcar a uno
