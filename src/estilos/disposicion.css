@@ -1,0 +1,184 @@
+/* Estructura general: cabecera, navegación, contenido y pie. */
+
+.aplicacion {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera h1 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.cabecera-marca p {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--texto-suave);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cabecera-periodo {
+  font-family: var(--fuente-mono);
+  font-size: 11px;
+  padding: 1px 7px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 2px;
+  color: var(--texto-suave);
+}
+
+.navegacion {
+  display: flex;
+  gap: 2px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navegacion::-webkit-scrollbar {
+  display: none;
+}
+
+.navegacion-boton {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px;
+  font-size: 13px;
+  color: var(--texto-suave);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.12s ease;
+}
+
+.navegacion-boton:hover {
+  color: var(--texto);
+}
+
+.navegacion-boton--activo {
+  color: var(--texto);
+  font-weight: 600;
+  border-bottom-color: var(--acento);
+}
+
+.insignia {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--acento);
+  color: var(--acento-contraste);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.contenido {
+  flex: 1;
+  padding: 20px 24px 32px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pie {
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--borde);
+  color: var(--texto-tenue);
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* El optimizador va a dos columnas: ajustes a la izquierda, resultados a la
+   derecha, y los resultados quedan fijos al hacer scroll por los ajustes. */
+.disposicion-optimizador {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.columna-resultados {
+  position: sticky;
+  top: 16px;
+}
+
+/* El constructor manual usa el mismo esquema: catálogo propio y calendario. */
+.constructor {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.constructor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.constructor-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.selector,
+.panel-datos,
+.panel-optimizador {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.selector,
+.panel-datos {
+  max-width: 900px;
+}
+
+@media (max-width: 1100px) {
+  .disposicion-optimizador,
+  .constructor {
+    grid-template-columns: 1fr;
+  }
+
+  .columna-resultados {
+    position: static;
+  }
+
+  .constructor-panel {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cabecera,
+  .contenido {
+    padding-inline: 14px;
+  }
+
+  .navegacion {
+    padding-inline: 8px;
+  }
+}

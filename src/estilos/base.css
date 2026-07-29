@@ -1,0 +1,178 @@
+/*
+  Fundamentos visuales: paleta, tipografía y reinicio.
+
+  La paleta es deliberadamente monocroma. Los únicos colores del sistema son
+  blancos, negros y grises; el color aparece solo en dos sitios y siempre en su
+  versión más apagada: los bloques del calendario, para poder distinguir un curso
+  de otro, y tres tonos semánticos para avisos.
+
+  Los cursos no llevan un color fijo sino un tono (el ángulo del círculo
+  cromático). La saturación y la luminosidad se deciden en el tema, no en el
+  curso. Así el mismo curso se ve correcto en claro y en oscuro sin mantener dos
+  listas de colores en paralelo.
+*/
+
+:root {
+  --fondo: #ffffff;
+  --superficie: #fbfbfc;
+  --superficie-alta: #f4f4f5;
+  --superficie-hundida: #ededef;
+
+  --borde: #e5e5e8;
+  --borde-fuerte: #d2d2d7;
+
+  --texto: #17171a;
+  --texto-suave: #55555f;
+  --texto-tenue: #8e8e99;
+
+  --acento: #17171a;
+  --acento-contraste: #ffffff;
+
+  --positivo: #46705a;
+  --atencion: #7d6634;
+  --alerta: #8f4444;
+  --alerta-fondo: #f6ecec;
+
+  /* Cómo se materializa el tono de un curso en este tema. */
+  --curso-saturacion: 20%;
+  --curso-luz: 42%;
+  --curso-relleno: 0.13;
+  --curso-relleno-tenue: 0.07;
+
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.05);
+  --sombra-elevada: 0 4px 16px rgb(0 0 0 / 0.08);
+
+  /* Redondeo mínimo: lo justo para que un borde no se vea aserrado, sin que
+     nada llegue a parecer una pastilla. La forma base del proyecto es el
+     rectángulo. */
+  --radio: 3px;
+  --radio-chico: 2px;
+
+  --fuente: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --fuente-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-tema='oscuro'] {
+  --fondo: #0b0b0c;
+  --superficie: #131315;
+  --superficie-alta: #1a1a1d;
+  --superficie-hundida: #202024;
+
+  --borde: #26262b;
+  --borde-fuerte: #3a3a41;
+
+  --texto: #f4f4f5;
+  --texto-suave: #a6a6b0;
+  --texto-tenue: #71717a;
+
+  --acento: #f4f4f5;
+  --acento-contraste: #0b0b0c;
+
+  --positivo: #86ad96;
+  --atencion: #c2a668;
+  --alerta: #cf8f8f;
+  --alerta-fondo: #241a1a;
+
+  --curso-saturacion: 22%;
+  --curso-luz: 66%;
+  --curso-relleno: 0.16;
+  --curso-relleno-tenue: 0.09;
+
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-elevada: 0 4px 20px rgb(0 0 0 / 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+/* Foco visible y coherente en toda la aplicación, sin depender del navegador. */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: var(--radio-chico);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--borde-fuerte);
+  border-radius: 2px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Texto solo para lectores de pantalla. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
