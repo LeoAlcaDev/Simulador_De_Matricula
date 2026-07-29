@@ -443,6 +443,12 @@
   border-radius: var(--radio-chico);
   background: var(--superficie);
   overflow: hidden;
+
+  /* El panel que las contiene es un flex vertical con altura máxima. Sin esto,
+     el navegador prefiere encoger las tarjetas antes que dejar que el panel haga
+     scroll, y como la tarjeta recorta lo que sobra, el nombre del curso acababa
+     partido por la mitad. */
+  flex-shrink: 0;
 }
 
 .curso-tarjeta--elegida {
