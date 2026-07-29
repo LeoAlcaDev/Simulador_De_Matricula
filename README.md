@@ -70,6 +70,26 @@ cuál es el curso que rompe todo y qué regla lo está matando:
 
 > Teoría de la Computación — todas sus opciones tienen clase el sábado
 
+**Guarda planes y compáralos.** Un plan es un horario que apartas para volver a él más
+tarde. Se guardan hasta diez, desde «Mi horario» o directamente desde cualquier
+resultado del optimizador, y luego se pueden poner lado a lado.
+
+La comparación está pensada alrededor de una idea: lo interesante no es ver dos
+horarios completos, sino **ver en qué se diferencian**. Con cinco cursos iguales y uno
+distinto, ese uno es todo lo que hay que mirar para decidir, así que sale primero y
+marcado:
+
+> **1 curso cambia de un plan a otro.** Sale primero, marcado.
+>
+> | Curso | Plan A | Plan B |
+> |---|---|---|
+> | **CS2024** Teoría de la Computación | **S1** | **S2** |
+> | CS2023 Algoritmos y Estructuras | S1 | S1 |
+
+Debajo van las cifras —días en campus, horas muertas, peor día de espera, vacantes— con
+lo mejor de cada fila resaltado. Si todos los planes empatan en algo, esa fila no se
+marca: no ayuda a decidir.
+
 **Sirve para cualquier ciclo.** El catálogo incluido caduca. Cuando salga el del
 próximo semestre, descargas el Excel del portal, lo sueltas en la pestaña «Datos» y el
 simulador entero pasa a trabajar con esos horarios. Sin tocar código y sin esperar a
@@ -79,8 +99,9 @@ que nadie publique una versión nueva.
 
 1. **Mis cursos** — busca las materias que puedes llevar y ponle un papel a cada una.
 2. **Optimizador** — ajusta preferencias y reglas duras, y calcula.
-3. **Mi horario** — usa uno de los resultados, retócalo a mano si quieres, y expórtalo
-   a tu calendario en formato `.ics`.
+3. **Mi horario** — usa uno de los resultados, retócalo a mano si quieres, guárdalo como
+   plan y expórtalo a tu calendario en formato `.ics`.
+4. **Planes guardados** — vuelve a cualquiera de ellos o compáralos entre sí.
 
 Las pestañas **Catálogo** y **Datos** son de consulta: la primera muestra todas las
 sesiones del ciclo con un buscador, y la segunda es donde se carga el archivo de otro
@@ -106,6 +127,7 @@ src/
     tiempo.ts        horas como minutos desde medianoche
     colisiones.ts    detección de choques y tramos ocupados
     metricas.ts      días, horas muertas, rango de la semana
+    comparacion.ts   en qué se diferencian dos horarios
     variantes.ts     de "curso con secciones" a "formas de llevarlo"
     restricciones.ts las reglas duras
   datos/         lectura del Excel del portal
@@ -126,7 +148,7 @@ La separación importa: **toda la lógica de negocio vive fuera de React**. El m
 optimización no sabe que existe un navegador, y por eso se puede probar directamente,
 sin montar componentes ni simular clics.
 
-Hay **83 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
+Hay **95 tests** cubriendo las dos piezas donde un error pasaría desapercibido: el
 lector del Excel y el motor de búsqueda.
 
 ### Decisiones que vale la pena explicar
@@ -177,7 +199,7 @@ pnpm dev
 Otros comandos:
 
 ```bash
-pnpm test    # los 83 tests
+pnpm test    # los 95 tests
 pnpm lint    # revisión de estilo y errores comunes
 pnpm build   # compilación para producción
 ```

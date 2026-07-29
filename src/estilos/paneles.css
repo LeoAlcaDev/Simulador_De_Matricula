@@ -834,3 +834,277 @@
   margin: 14px auto;
   display: block;
 }
+
+/* ---- Planes guardados ---- */
+
+.planes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.planes-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rejilla-planes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.plan--marcado {
+  border-color: var(--acento);
+  box-shadow: inset 0 0 0 1px var(--acento);
+}
+
+.plan-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* El nombre es editable en el sitio: no merece un diálogo aparte para
+   cambiar tres letras. Sin borde hasta que se enfoca, para que no parezca un
+   formulario dentro de la tarjeta. */
+.plan-nombre {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radio-chico);
+  background: none;
+  padding: 3px 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plan-nombre:hover {
+  border-color: var(--borde);
+}
+
+.plan-nombre:focus {
+  outline: none;
+  border-color: var(--borde-fuerte);
+  background: var(--fondo);
+}
+
+.plan-alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--atencion);
+}
+
+.plan-alerta svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.plan-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  margin: 0;
+}
+
+.plan-datos div {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-datos dt {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-tenue);
+}
+
+.plan-datos dd {
+  margin: 0;
+  font-family: var(--fuente-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plan-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 3px;
+}
+
+.plan-comparar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.plan-comparar input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--acento);
+}
+
+.plan-comparar--tope {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- Comparación ---- */
+
+.comparacion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.comparacion-cabecera h3 {
+  font-size: 14px;
+}
+
+.comparacion-cabecera p {
+  margin-top: 3px;
+}
+
+.comparacion-desplazable {
+  overflow-x: auto;
+}
+
+.comparacion-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.comparacion-tabla th,
+.comparacion-tabla td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+  white-space: nowrap;
+}
+
+.comparacion-tabla thead th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-tenue);
+  font-weight: 600;
+}
+
+.comparacion-tabla tbody th {
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.comparacion-tabla td {
+  font-family: var(--fuente-mono);
+  font-size: 11.5px;
+}
+
+.comparacion-codigo {
+  display: block;
+  font-family: var(--fuente-mono);
+  font-size: 10.5px;
+  color: var(--texto-tenue);
+}
+
+.comparacion-nombre {
+  display: block;
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--texto);
+}
+
+/* Las filas que cambian de un plan a otro son lo que se vino a ver. */
+.fila-difiere {
+  background: var(--superficie-hundida);
+}
+
+.fila-difiere td {
+  font-weight: 600;
+}
+
+.celda-ausente {
+  color: var(--texto-tenue);
+  font-style: italic;
+}
+
+.celda-mejor {
+  color: var(--positivo);
+  font-weight: 600;
+}
+
+.celda-dias {
+  letter-spacing: 0.12em;
+}
+
+/* Separa visualmente el bloque de cursos del de métricas. */
+.comparacion-metricas {
+  border-top: 2px solid var(--borde-fuerte);
+}
+
+.comparacion-metricas tr:first-child th,
+.comparacion-metricas tr:first-child td {
+  padding-top: 11px;
+}
+
+/* ---- Aviso flotante ---- */
+
+.aviso-flotante {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 9px 16px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: var(--acento);
+  color: var(--acento-contraste);
+  font-size: 12.5px;
+  box-shadow: var(--sombra-elevada);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.constructor-pie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tarjeta-horario-acciones {
+  display: flex;
+  gap: 6px;
+}
+
+.tarjeta-horario-acciones .boton {
+  flex: 1;
+}

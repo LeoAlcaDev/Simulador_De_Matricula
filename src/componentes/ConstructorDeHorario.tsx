@@ -12,7 +12,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CalendarRange, Check, Users, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, CalendarRange, Check, Users, X } from 'lucide-react';
 
 import { buscarChoque, listarChoques } from '../dominio/colisiones';
 import { calcularMetricas } from '../dominio/metricas';
@@ -33,6 +33,7 @@ interface Props {
   tonos: ReadonlyMap<string, number>;
   restricciones: Restricciones;
   periodo: string;
+  onGuardarPlan: (variantes: Variante[]) => void;
 }
 
 export function ConstructorDeHorario({
@@ -45,6 +46,7 @@ export function ConstructorDeHorario({
   tonos,
   restricciones,
   periodo,
+  onGuardarPlan,
 }: Props) {
   const [previsualizada, setPrevisualizada] = useState<Variante | null>(null);
 
@@ -153,9 +155,15 @@ export function ConstructorDeHorario({
         {elegidas.length > 0 && (
           <>
             <Exportar variantes={elegidas} periodo={periodo} />
-            <button type="button" className="boton boton--discreto" onClick={onVaciar}>
-              Vaciar el horario
-            </button>
+            <div className="constructor-pie">
+              <button type="button" className="boton" onClick={() => onGuardarPlan(elegidas)}>
+                <Bookmark size={14} aria-hidden />
+                Guardar como plan
+              </button>
+              <button type="button" className="boton boton--discreto" onClick={onVaciar}>
+                Vaciar el horario
+              </button>
+            </div>
           </>
         )}
       </main>

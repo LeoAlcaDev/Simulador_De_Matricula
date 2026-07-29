@@ -7,7 +7,7 @@
  * entero de alguien.
  */
 
-import { ArrowRight, Ban, CalendarDays, Clock, Info, ListOrdered, Search, Sunrise } from 'lucide-react';
+import { ArrowRight, Ban, Bookmark, CalendarDays, Clock, Info, ListOrdered, Search, Sunrise } from 'lucide-react';
 
 import { formatearHora, formatearHoras } from '../dominio/tiempo';
 import { etiquetaCorta } from '../dominio/variantes';
@@ -24,9 +24,18 @@ interface Props {
   duracion: number | null;
   tonos: ReadonlyMap<string, number>;
   onUsarHorario: (variantes: Variante[]) => void;
+  onGuardarHorario: (variantes: Variante[]) => void;
 }
 
-export function ResultadosDeOptimizacion({ resultado, calculando, fallo, duracion, tonos, onUsarHorario }: Props) {
+export function ResultadosDeOptimizacion({
+  resultado,
+  calculando,
+  fallo,
+  duracion,
+  tonos,
+  onUsarHorario,
+  onGuardarHorario,
+}: Props) {
   if (calculando) {
     return (
       <div className="resultados">
@@ -157,6 +166,7 @@ export function ResultadosDeOptimizacion({ resultado, calculando, fallo, duracio
             nota={notaRelativa(horario.costo, mejorCosto, peorCosto)}
             tonos={tonos}
             onUsar={() => onUsarHorario(horario.variantes)}
+            onGuardar={() => onGuardarHorario(horario.variantes)}
           />
         ))}
       </div>
@@ -170,12 +180,14 @@ function TarjetaDeHorario({
   nota,
   tonos,
   onUsar,
+  onGuardar,
 }: {
   horario: HorarioPropuesto;
   posicion: number;
   nota: number;
   tonos: ReadonlyMap<string, number>;
   onUsar: () => void;
+  onGuardar: () => void;
 }) {
   const bloques: BloqueDibujable[] = horario.variantes.flatMap((variante) =>
     variante.sesiones.map((sesion, indice) => ({
@@ -251,10 +263,16 @@ function TarjetaDeHorario({
         ))}
       </ul>
 
-      <button type="button" className="boton boton--principal" onClick={onUsar}>
-        Usar este horario
-        <ArrowRight size={14} aria-hidden />
-      </button>
+      <div className="tarjeta-horario-acciones">
+        <button type="button" className="boton" onClick={onGuardar} title="Guardarlo como plan para compararlo luego">
+          <Bookmark size={13} aria-hidden />
+          Guardar
+        </button>
+        <button type="button" className="boton boton--principal" onClick={onUsar}>
+          Usar
+          <ArrowRight size={13} aria-hidden />
+        </button>
+      </div>
     </article>
   );
 }

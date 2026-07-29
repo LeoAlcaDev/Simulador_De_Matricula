@@ -274,7 +274,7 @@ Todo lo descrito aquí vive en `src/dominio` y `src/optimizador`, **sin una sola
 React**. La interfaz consume esas funciones, pero ellas no saben que existe un
 navegador.
 
-No es purismo: es lo que permite que los 83 tests prueben el comportamiento real
+No es purismo: es lo que permite que los 95 tests prueben el comportamiento real
 llamando funciones directamente, sin montar componentes, sin simular clics y sin
 esperar a que algo se repinte. Cuando el motor tiene un fallo, el test que lo detecta se
 escribe en cinco líneas.

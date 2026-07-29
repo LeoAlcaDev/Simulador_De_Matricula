@@ -8,11 +8,12 @@
  * probarla sin montar una interfaz.
  */
 
-import { useCallback, useMemo, useState } from 'react';
-import { Calendar, Database, ListChecks, Moon, SlidersHorizontal, Sun, Table2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Calendar, Database, Layers, ListChecks, Moon, SlidersHorizontal, Sun, Table2 } from 'lucide-react';
 
 import { ConstructorDeHorario } from './componentes/ConstructorDeHorario';
 import { PanelDeDatos } from './componentes/PanelDeDatos';
+import { PlanesGuardados } from './componentes/PlanesGuardados';
 import { PanelDeOptimizador } from './componentes/PanelDeOptimizador';
 import { ResultadosDeOptimizacion, ExplicacionDeLaNota } from './componentes/ResultadosDeOptimizacion';
 import { SelectorDeCursos } from './componentes/SelectorDeCursos';
@@ -22,17 +23,19 @@ import { RESTRICCIONES_LIBRES, type Restricciones } from './dominio/restriccione
 import type { Curso, Variante } from './dominio/tipos';
 import { useAlmacenLocal } from './estado/useAlmacenLocal';
 import { useCatalogo } from './estado/useCatalogo';
+import { MAXIMO_DE_PLANES, useHorariosGuardados } from './estado/useHorariosGuardados';
 import { useOptimizador } from './estado/useOptimizador';
 import { useTema } from './estado/useTema';
 import { repartirTonos } from './interfaz/tonos';
 import type { CuposDeRelleno, PeticionDeOptimizacion, Preferencias, RolDeCurso } from './optimizador/tipos';
 
-type Pestana = 'cursos' | 'optimizador' | 'horario' | 'catalogo' | 'datos';
+type Pestana = 'cursos' | 'optimizador' | 'horario' | 'planes' | 'catalogo' | 'datos';
 
 const PESTANAS: ReadonlyArray<{ clave: Pestana; texto: string; icono: typeof Calendar }> = [
   { clave: 'cursos', texto: 'Mis cursos', icono: ListChecks },
   { clave: 'optimizador', texto: 'Optimizador', icono: SlidersHorizontal },
   { clave: 'horario', texto: 'Mi horario', icono: Calendar },
+  { clave: 'planes', texto: 'Planes guardados', icono: Layers },
   { clave: 'catalogo', texto: 'Catálogo', icono: Table2 },
   { clave: 'datos', texto: 'Datos', icono: Database },
 ];
@@ -156,6 +159,40 @@ export default function App() {
     [setSeleccionGuardada],
   );
 
+  const planes = useHorariosGuardados(variantesPorCurso);
+
+  /**
+   * Mensaje breve que confirma una acción y desaparece solo.
+   * Guardar un plan no cambia nada visible en la pantalla donde estás, así que
+   * sin este aviso no habría forma de saber si el botón hizo algo.
+   */
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const temporizador = setTimeout(() => setAviso(null), 3500);
+    return () => clearTimeout(temporizador);
+  }, [aviso]);
+
+  const guardarPlan = useCallback(
+    (variantes: Variante[]) => {
+      if (!catalogo) return;
+
+      const resultado = planes.guardar(variantes, catalogo.periodo);
+
+      if (!resultado) {
+        setAviso(`Ya tienes ${MAXIMO_DE_PLANES} planes guardados. Elimina alguno para guardar este.`);
+        return;
+      }
+      setAviso(
+        resultado.yaExistia
+          ? `Ese horario ya estaba guardado como «${resultado.plan.nombre}».`
+          : `Guardado como «${resultado.plan.nombre}».`,
+      );
+    },
+    [catalogo, planes],
+  );
+
   const contarPorRol = (rol: RolDeCurso): number => Object.values(roles).filter((otro) => otro === rol).length;
 
   const calcular = useCallback(() => {
@@ -198,6 +235,7 @@ export default function App() {
             <Icono size={15} aria-hidden />
             {texto}
             {clave === 'cursos' && cursosElegidos.length > 0 && <span className="insignia">{cursosElegidos.length}</span>}
+            {clave === 'planes' && planes.planes.length > 0 && <span className="insignia">{planes.planes.length}</span>}
           </button>
         ))}
       </nav>
@@ -256,6 +294,7 @@ export default function App() {
                       duracion={optimizador.duracion}
                       tonos={tonos}
                       onUsarHorario={usarHorarioPropuesto}
+                      onGuardarHorario={guardarPlan}
                     />
                     {optimizador.resultado && optimizador.resultado.horarios.length > 0 && <ExplicacionDeLaNota />}
                   </div>
@@ -279,6 +318,18 @@ export default function App() {
                 tonos={tonos}
                 restricciones={restricciones}
                 periodo={catalogo.periodo}
+                onGuardarPlan={guardarPlan}
+              />
+            )}
+
+            {pestana === 'planes' && (
+              <PlanesGuardados
+                planes={planes.planes}
+                periodoActual={catalogo.periodo}
+                tonos={tonos}
+                onUsar={usarHorarioPropuesto}
+                onRenombrar={planes.renombrar}
+                onEliminar={planes.eliminar}
               />
             )}
 
@@ -296,6 +347,12 @@ export default function App() {
           </>
         )}
       </main>
+
+      {aviso && (
+        <div className="aviso-flotante" role="status">
+          {aviso}
+        </div>
+      )}
 
       <footer className="pie">
         <p>
