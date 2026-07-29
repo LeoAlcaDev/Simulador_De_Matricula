@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.wrangler/
+
+# Reportes de horario descargados del portal: llevan datos personales del alumno
+# y los correos de los docentes. Nunca deben entrar al repositorio.
+*.xlsx
+*.xls
+*.pdf
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+*.local
