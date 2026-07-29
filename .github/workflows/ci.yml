@@ -1,0 +1,74 @@
+# Revisión y despliegue automáticos.
+#
+# En cada push a main: se revisa el estilo, se pasan los tests y se compila. Solo
+# si todo eso queda en verde se despliega. En los pull requests se hace lo mismo
+# pero sin desplegar, para poder revisar un cambio sin publicarlo.
+
+name: Revisar y desplegar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Si se empujan dos commits seguidos, el despliegue viejo se cancela: no tiene
+# sentido publicar una versión que ya quedó atrás.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: Estilo, tests y compilación
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar estilo
+        run: npm run lint
+
+      - name: Pasar los tests
+        run: npm test
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Guardar la compilación para el despliegue
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitio
+          path: dist
+          retention-days: 1
+
+  desplegar:
+    name: Publicar en Cloudflare Pages
+    needs: revisar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperar la compilación
+        uses: actions/download-artifact@v4
+        with:
+          name: sitio
+          path: dist
+
+      - name: Subir a Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=simulador-matricula --branch=main
