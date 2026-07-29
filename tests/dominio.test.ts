@@ -11,7 +11,55 @@ import {
   varianteEsViable,
 } from '../src/dominio/restricciones';
 import { formatearDuracion, formatearHora, leerHora } from '../src/dominio/tiempo';
+import { coincideBusqueda, normalizarTexto } from '../src/dominio/texto';
 import { curso, grupo, hora, seccion, sesion } from './ayudas';
+
+describe('normalización de texto', () => {
+  it('quita tildes y baja a minúsculas', () => {
+    expect(normalizarTexto('Interacción Humano Computador')).toBe('interaccion humano computador');
+    expect(normalizarTexto('TEORÍA')).toBe('teoria');
+    expect(normalizarTexto('Perú: Temas de la sociedad')).toBe('peru: temas de la sociedad');
+  });
+
+  it('trata la ñ como n para que el buscador acepte ambas formas', () => {
+    expect(normalizarTexto('Diseño')).toBe(normalizarTexto('diseno'));
+  });
+
+  it('colapsa los espacios de más y recorta los extremos', () => {
+    expect(normalizarTexto('  Cloud   Computing  ')).toBe('cloud computing');
+  });
+});
+
+describe('coincidencia de búsqueda', () => {
+  const materia = normalizarTexto('CS2023 Algoritmos y Estructuras de Datos');
+
+  it('encuentra sin escribir las tildes', () => {
+    expect(coincideBusqueda(normalizarTexto('Interacción Humano Computador'), 'interaccion')).toBe(true);
+    expect(coincideBusqueda(normalizarTexto('Métodos Numéricos'), 'metodos')).toBe(true);
+  });
+
+  it('encuentra aunque se escriba con tildes', () => {
+    expect(coincideBusqueda(normalizarTexto('Metodos Numericos'), 'Métodos')).toBe(true);
+  });
+
+  it('acepta palabras sueltas y en cualquier orden', () => {
+    expect(coincideBusqueda(materia, 'estructuras algoritmos')).toBe(true);
+    expect(coincideBusqueda(materia, 'datos')).toBe(true);
+  });
+
+  it('exige que aparezcan todas las palabras', () => {
+    expect(coincideBusqueda(materia, 'algoritmos cloud')).toBe(false);
+  });
+
+  it('también busca por código', () => {
+    expect(coincideBusqueda(materia, 'cs2023')).toBe(true);
+    expect(coincideBusqueda(materia, 'CS2023')).toBe(true);
+  });
+
+  it('con la búsqueda vacía no filtra nada', () => {
+    expect(coincideBusqueda(materia, '   ')).toBe(true);
+  });
+});
 
 describe('formato de horas', () => {
   it('convierte minutos a hora legible y vuelta', () => {

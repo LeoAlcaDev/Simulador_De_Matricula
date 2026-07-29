@@ -12,6 +12,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 
+import { coincideBusqueda, normalizarTexto } from '../dominio/texto';
 import { NOMBRE_DIA_CORTO, formatearHora } from '../dominio/tiempo';
 import type { Catalogo, Dia } from '../dominio/tipos';
 
@@ -59,7 +60,9 @@ function aplanar(catalogo: Catalogo): FilaDeTabla[] {
               vacantes: grupo.vacantes,
               matriculados: grupo.matriculados,
               docentes,
-              textoBuscable: `${curso.codigo} ${curso.nombre} ${grupo.nombre} ${sesion.aula} ${docentes}`.toLowerCase(),
+              textoBuscable: normalizarTexto(
+                `${curso.codigo} ${curso.nombre} ${grupo.nombre} ${sesion.aula} ${docentes}`,
+              ),
             });
           });
         }
@@ -83,9 +86,8 @@ export function TablaDeCatalogo({ catalogo }: { catalogo: Catalogo }) {
   const todas = useMemo(() => aplanar(catalogo), [catalogo]);
 
   const filtradas = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
-    if (!texto) return todas;
-    return todas.filter((fila) => fila.textoBuscable.includes(texto));
+    if (busqueda.trim() === '') return todas;
+    return todas.filter((fila) => coincideBusqueda(fila.textoBuscable, busqueda));
   }, [busqueda, todas]);
 
   return (

@@ -14,6 +14,7 @@
 import { useMemo, useState } from 'react';
 import { Check, ListChecks, Search, X } from 'lucide-react';
 
+import { coincideBusqueda, normalizarTexto } from '../dominio/texto';
 import type { Curso, Variante } from '../dominio/tipos';
 import type { RolDeCurso } from '../optimizador/tipos';
 import { Segmentado, Tarjeta, Vacio } from './controles';
@@ -53,15 +54,20 @@ export function SelectorDeCursos({ cursos, variantesPorCurso, roles, onCambiarRo
       });
   }, [cursos, roles]);
 
-  const coincidencias = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
-    if (!texto) return [];
+  // El texto sobre el que se busca se prepara una sola vez por catálogo. Son
+  // cientos de cursos y normalizarlos en cada pulsación de tecla se nota.
+  const cursosBuscables = useMemo(
+    () => cursos.map((curso) => ({ curso, texto: normalizarTexto(`${curso.codigo} ${curso.nombre}`) })),
+    [cursos],
+  );
 
-    return cursos.filter((curso) => {
-      if (roles[curso.codigo]) return false;
-      return curso.nombre.toLowerCase().includes(texto) || curso.codigo.toLowerCase().includes(texto);
-    });
-  }, [busqueda, cursos, roles]);
+  const coincidencias = useMemo(() => {
+    if (busqueda.trim() === '') return [];
+
+    return cursosBuscables
+      .filter(({ curso, texto }) => !roles[curso.codigo] && coincideBusqueda(texto, busqueda))
+      .map(({ curso }) => curso);
+  }, [busqueda, cursosBuscables, roles]);
 
   return (
     <div className="selector">

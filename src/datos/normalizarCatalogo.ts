@@ -16,6 +16,7 @@
  */
 
 import { esDiaValido, leerHora } from '../dominio/tiempo';
+import { normalizarTexto } from '../dominio/texto';
 import type { BloqueDeEleccion, Catalogo, Curso, Dia, Frecuencia, Grupo, Modalidad, Seccion, Sesion, TipoGrupo } from '../dominio/tipos';
 
 export class ErrorDeFormato extends Error {
@@ -47,20 +48,6 @@ const COLUMNAS_OPCIONALES = {
 type NombreDeColumna = keyof typeof COLUMNAS_REQUERIDAS | keyof typeof COLUMNAS_OPCIONALES;
 type MapaDeColumnas = Partial<Record<NombreDeColumna, number>>;
 
-/**
- * Quita tildes, espacios de más y mayúsculas para poder comparar textos sin
- * sorpresas. Descomponer en NFD separa la letra de su tilde y así "Sección" y
- * "SECCION" acaban siendo la misma cadena.
- */
-function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
-}
-
 const DIAS_POR_ABREVIATURA: Record<string, Dia> = {
   lun: 0,
   mar: 1,
@@ -81,7 +68,7 @@ export function leerHorario(texto: string): { dia: Dia; inicio: number; fin: num
   const partes = /^\s*(\p{L}+)\.?\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s*$/u.exec(texto);
   if (!partes) return null;
 
-  const dia = DIAS_POR_ABREVIATURA[normalizar(partes[1] ?? '').slice(0, 3)];
+  const dia = DIAS_POR_ABREVIATURA[normalizarTexto(partes[1] ?? '').slice(0, 3)];
   const inicio = leerHora(partes[2] ?? '');
   const fin = leerHora(partes[3] ?? '');
 
@@ -95,18 +82,18 @@ function leerModalidad(texto: string): Modalidad {
   // El portal usa "Sincronico" para las clases por videollamada y "Presencial"
   // para las de campus. Cualquier cosa que no sea presencial se trata como
   // virtual, que es la lectura conservadora: como mucho se muestra un aula de más.
-  return normalizar(texto).startsWith('presencial') ? 'presencial' : 'virtual';
+  return normalizarTexto(texto).startsWith('presencial') ? 'presencial' : 'virtual';
 }
 
 function leerFrecuencia(texto: string): Frecuencia {
-  const limpio = normalizar(texto);
+  const limpio = normalizarTexto(texto);
   if (limpio === 'semana a') return 'A';
   if (limpio === 'semana b') return 'B';
   return 'general';
 }
 
 function leerTipoDeGrupo(nombreDelGrupo: string): TipoGrupo {
-  return normalizar(nombreDelGrupo).startsWith('laboratorio') ? 'laboratorio' : 'teoria';
+  return normalizarTexto(nombreDelGrupo).startsWith('laboratorio') ? 'laboratorio' : 'teoria';
 }
 
 /** "UTEC-BA A1003" → "A1003". El prefijo del campus no aporta nada al horario. */
@@ -139,7 +126,7 @@ function ubicarColumnas(filas: readonly string[][]): { fila: number; columnas: M
     const columnas: MapaDeColumnas = {};
 
     for (let columna = 0; columna < fila.length; columna++) {
-      const encabezado = normalizar(fila[columna] ?? '');
+      const encabezado = normalizarTexto(fila[columna] ?? '');
       if (!encabezado) continue;
 
       for (const [nombre, alias] of Object.entries(todas) as Array<[NombreDeColumna, readonly string[]]>) {
@@ -168,7 +155,7 @@ function buscarPeriodo(filas: readonly string[][], hastaFila: number): string {
     if (!fila) continue;
 
     for (let columna = 0; columna < fila.length - 1; columna++) {
-      if (normalizar(fila[columna] ?? '') === 'periodo') {
+      if (normalizarTexto(fila[columna] ?? '') === 'periodo') {
         const valor = (fila[columna + 1] ?? '').trim();
         if (valor) return valor;
       }
