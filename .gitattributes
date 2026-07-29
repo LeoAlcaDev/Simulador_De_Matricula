@@ -1,0 +1,8 @@
+# Los archivos de texto se guardan siempre con finales de línea LF, sin importar
+# desde qué sistema se haga el commit. Sin esto, un mismo archivo editado en
+# Windows y en Linux aparece como "cambiado por completo" en el diff.
+* text=auto eol=lf
+
+# El catálogo es un JSON generado, no algo que se edite a mano: marcarlo evita
+# que ensucie los diffs y las estadísticas de lenguajes del repositorio.
+src/datos/catalogo-incluido.json linguist-generated=true
