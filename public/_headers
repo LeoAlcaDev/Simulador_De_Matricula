@@ -1,0 +1,38 @@
+# Cabeceras que Cloudflare Pages añade a cada respuesta.
+#
+# El simulador no hace ni una sola petición a Internet: no carga fuentes
+# externas, ni analítica, ni imágenes de fuera, y no tiene servidor con el que
+# hablar. Eso permite una política de seguridad de contenido muy cerrada, que es
+# la mejor defensa posible en una aplicación que lee archivos del usuario.
+
+/*
+  # Solo se ejecuta y se carga lo que venga de este mismo dominio. Sin scripts en
+  # línea, que es por donde entra la mayoría de las inyecciones de código.
+  #
+  # style-src-attr sí permite el estilo en línea porque la interfaz coloca los
+  # bloques del calendario con atributos style calculados; eso es un atributo en
+  # un elemento concreto, no una etiqueta <style> con código arbitrario.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+
+  # Nadie puede incrustar el sitio en un iframe para engañar a quien lo use.
+  X-Frame-Options: DENY
+
+  # El navegador respeta el tipo declarado en vez de intentar adivinarlo.
+  X-Content-Type-Options: nosniff
+
+  # Al salir del sitio no se filtra en qué página se estaba.
+  Referrer-Policy: no-referrer
+
+  # Se renuncia explícitamente a permisos que la aplicación no necesita.
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+
+  # Solo por HTTPS durante un año.
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+  # Refuerza la señal de "no indexar" para los buscadores que la respetan.
+  X-Robots-Tag: noindex, nofollow
+
+# Los archivos con huella en el nombre no cambian nunca: si el contenido cambia,
+# cambia el nombre. Se pueden guardar en caché indefinidamente.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

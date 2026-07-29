@@ -19,21 +19,9 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
 
-    <script>
-      // Aplicamos el tema guardado antes de que React monte para que no haya un
-      // parpadeo blanco al abrir la página en modo oscuro.
-      (function aplicarTemaGuardado() {
-        try {
-          const guardado = localStorage.getItem('simulador:tema');
-          const preferido = window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'oscuro'
-            : 'claro';
-          document.documentElement.dataset.tema = guardado || preferido;
-        } catch {
-          document.documentElement.dataset.tema = 'claro';
-        }
-      })();
-    </script>
+    <!-- Se carga sin defer y antes del contenido: tiene que decidir el tema
+         antes del primer pintado o se vería un fogonazo blanco. -->
+    <script src="/tema.js"></script>
   </head>
   <body>
     <div id="root"></div>
