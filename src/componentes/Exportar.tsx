@@ -12,8 +12,14 @@ import { CalendarPlus, ClipboardCheck, Copy } from 'lucide-react';
 import { NOMBRE_DIA, formatearHora } from '../dominio/tiempo';
 import type { Variante } from '../dominio/tipos';
 
-/** Cuántas semanas dura el ciclo. Es lo habitual en un semestre regular. */
-const SEMANAS_DEL_CICLO = 16;
+/**
+ * Cuántas semanas dura el ciclo, según el periodo. Los periodos que terminan
+ * en "- 0" son el ciclo de verano, que es intensivo y mucho más corto que un
+ * semestre regular. Es solo el valor inicial: el alumno puede cambiarlo.
+ */
+function semanasPorDefecto(periodo: string): number {
+  return /-\s*0\s*$/.test(periodo) ? 8 : 16;
+}
 
 function conDosCifras(numero: number): string {
   return String(numero).padStart(2, '0');
@@ -31,7 +37,7 @@ function fechaParaIcs(fecha: Date): string {
   );
 }
 
-function construirIcs(variantes: readonly Variante[], primerLunes: Date): string {
+function construirIcs(variantes: readonly Variante[], primerLunes: Date, semanas: number): string {
   const lineas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//simulador-matricula//ES', 'CALSCALE:GREGORIAN'];
 
   for (const variante of variantes) {
@@ -53,7 +59,7 @@ function construirIcs(variantes: readonly Variante[], primerLunes: Date): string
         `UID:${variante.id.replace(/[^\w|-]/g, '')}-${indice}@simulador-matricula`,
         `DTSTART:${fechaParaIcs(inicio)}`,
         `DTEND:${fechaParaIcs(fin)}`,
-        `RRULE:FREQ=WEEKLY;COUNT=${SEMANAS_DEL_CICLO}`,
+        `RRULE:FREQ=WEEKLY;COUNT=${semanas}`,
         `SUMMARY:${escaparParaIcs(`${variante.codigoCurso} · ${tipo}`)}`,
         `LOCATION:${escaparParaIcs(lugar)}`,
         `DESCRIPTION:${escaparParaIcs(`${variante.nombreCurso}\nSección ${variante.seccion} · ${sesion.nombreGrupo}\n${sesion.docentes.join(' / ')}`)}`,
@@ -78,6 +84,7 @@ function lunesDeLaSemanaDe(fechaIso: string): Date {
 
 export function Exportar({ variantes, periodo }: { variantes: Variante[]; periodo: string }) {
   const [inicioDeClases, setInicioDeClases] = useState(() => new Date().toISOString().slice(0, 10));
+  const [semanas, setSemanas] = useState(() => semanasPorDefecto(periodo));
   const [copiado, setCopiado] = useState(false);
 
   const resumen = useMemo(() => {
@@ -110,7 +117,7 @@ export function Exportar({ variantes, periodo }: { variantes: Variante[]; period
   }, [resumen]);
 
   const descargarIcs = useCallback(() => {
-    const contenido = construirIcs(variantes, lunesDeLaSemanaDe(inicioDeClases));
+    const contenido = construirIcs(variantes, lunesDeLaSemanaDe(inicioDeClases), Math.min(30, Math.max(1, semanas || 1)));
     const enlace = document.createElement('a');
     const url = URL.createObjectURL(new Blob([contenido], { type: 'text/calendar;charset=utf-8' }));
 
@@ -118,7 +125,7 @@ export function Exportar({ variantes, periodo }: { variantes: Variante[]; period
     enlace.download = 'horario.ics';
     enlace.click();
     URL.revokeObjectURL(url);
-  }, [variantes, inicioDeClases]);
+  }, [variantes, inicioDeClases, semanas]);
 
   return (
     <div className="exportar">
@@ -137,6 +144,20 @@ export function Exportar({ variantes, periodo }: { variantes: Variante[]; period
           <span className="campo-etiqueta">Primera semana de clases</span>
           <span className="campo-control">
             <input type="date" value={inicioDeClases} onChange={(evento) => setInicioDeClases(evento.target.value)} />
+          </span>
+        </label>
+
+        <label className="campo campo--horizontal">
+          <span className="campo-etiqueta">Semanas</span>
+          <span className="campo-control">
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={semanas}
+              onChange={(evento) => setSemanas(Number(evento.target.value))}
+              style={{ width: '4.5em' }}
+            />
           </span>
         </label>
       </div>
